@@ -1,0 +1,24 @@
+## Interface: 16001, 120100, 50504, 38002, 20506, 11509, 40402, 30405
+## Title: |cffB6415ESatchel|r
+## IconTexture: Interface\Buttons\Button-Backpack-Up
+## Notes: Simple Bag AddOn
+## Author: Angry Goose Scripting
+## Version: 0.1-r45
+## SavedVariables: SatchelDB
+## SavedVariablesPerCharacter: SatchelCDB
+## Category: Inventory
+
+Utils.lua
+Debug.lua
+Frames.lua
+QuestItems.lua
+Settings.lua
+Config.lua
+Blizz.lua
+Layout.lua
+Snap.lua
+Bag.lua
+Skin.lua
+Command.lua
+Core.lua
+Satchel.xml

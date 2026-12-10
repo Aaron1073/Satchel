@@ -1,0 +1,117 @@
+<Ui xmlns="http://blizzard.com" xmlns:xsi="http://w3.org" xsi:schemaLocation="http://blizzard.com ..\FrameXML\UI.xsd">
+
+	<ItemButton name="SatchelModernItemButtonTemplate" virtual="true" inherits="ContainerFrameItemButtonTemplate">
+		<Size x="37" y="37"/>
+		<Frames>
+			<!-- Search overlay - dims non-matching items -->
+			<Frame parentKey="searchOverlay" hidden="true">
+				<Size x="37" y="37"/>
+				<Anchors>
+					<Anchor point="TOPLEFT"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<Texture setAllPoints="true">
+							<Color r="0" g="0" b="0" a="0.8"/>
+						</Texture>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+		<Scripts>
+			<OnLoad>
+				self:RegisterForDrag( "LeftButton" );
+				self:HookScript( "OnEnter", function( btn )
+						local bagID, slotID = btn:GetParent():GetID(), btn:GetID();
+						if ( Satchel_ClearNewItemSlot and Satchel_IsNewItemSlot and Satchel_IsNewItemSlot( bagID, slotID ) ) then
+							Satchel_ClearNewItemSlot( bagID, slotID );
+							if ( btn.__satchelNewGlow ) then btn.__satchelNewGlow:Hide(); end
+							if ( btn.NewItemTexture ) then btn.NewItemTexture:Hide(); end
+						end
+					end
+				);
+			</OnLoad>
+		</Scripts>
+	</ItemButton>
+
+	<!-- ========================================================================= -->
+	<!-- MAIN SATCHEL FRAME                                                        -->
+	<!-- Structure only - all visual styling applied via Skin.lua                 -->
+	<!-- ========================================================================= -->
+	<Frame name="SatchelFrame" parent="UIParent" inherits="PortraitFrameTemplate" toplevel="true" movable="true" enableMouse="true" clampedToScreen="true" frameStrata="HIGH" hidden="true">
+		<Size x="420" y="480"/>
+
+		<Frames>
+			<!-- Content region: Satchel draws item grids inside here -->
+			<Frame parentKey="Content" name="SatchelFrameContent">
+				<Anchors>
+					<Anchor point="TOPLEFT" relativeTo="$parent" x="10" y="-60"/>
+					<Anchor point="BOTTOMRIGHT" relativeTo="$parent" x="-10" y="30"/>
+				</Anchors>
+			</Frame>
+
+			<!-- Bottom status bar -->
+			<Frame parentKey="StatusBar">
+				<Size y="22"/>
+				<Anchors>
+					<Anchor point="BOTTOMLEFT" relativeTo="$parent" x="10" y="6"/>
+					<Anchor point="BOTTOMRIGHT" relativeTo="$parent" x="-10" y="6"/>
+				</Anchors>
+				<Layers>
+					<Layer level="OVERLAY">
+						<FontString parentKey="FreeSlots" inherits="GameFontNormalSmall" justifyH="LEFT" text="0/0 Free">
+							<Anchors>
+								<Anchor point="LEFT" x="4" y="0"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+				<Frames>
+					<Frame parentKey="MoneyFrame" inherits="SmallMoneyFrameTemplate">
+						<Anchors>
+							<Anchor point="RIGHT" x="4" y="0"/>
+						</Anchors>
+					</Frame>
+				</Frames>
+			</Frame>
+
+			<!-- Portrait Button (clickable area over the template portrait) -->
+			<Button parentKey="PortraitButton">
+				<Size x="60" y="60"/>
+				<Anchors>
+					<Anchor point="TOPLEFT" x="-5" y="7"/>
+				</Anchors>
+				<Scripts>
+					<OnEnter>
+						GameTooltip:SetOwner( self, "ANCHOR_RIGHT" );
+						GameTooltip:SetText( "Satchel", 1, 1, 1 );
+						if ( SatchelSettingsFrame and SatchelSettingsFrame:IsShown() ) then
+							GameTooltip:AddLine( "Click to close Settings", 0.8, 0.8, 0.8 );
+						else
+							GameTooltip:AddLine( "Click to open Settings", 0.8, 0.8, 0.8 );
+						end
+						GameTooltip:Show();
+					</OnEnter>
+					<OnLeave>
+						GameTooltip:Hide();
+					</OnLeave>
+					<OnClick>
+						if ( PlaySound and SOUNDKIT ) then
+							PlaySound( SOUNDKIT.IG_CHARACTER_INFO_TAB or 841 );
+						end
+						Satchel_SettingsUtils( { "toggle", 1 } );
+					</OnClick>
+				</Scripts>
+			</Button>
+		</Frames>
+
+		<Scripts>
+			<OnLoad>
+				SatchelFrame_OnLoad(self);
+			</OnLoad>
+			<OnEvent>
+				SatchelFrame_OnEvent(self, event, ...);
+			</OnEvent>
+		</Scripts>
+	</Frame>
+</Ui>
